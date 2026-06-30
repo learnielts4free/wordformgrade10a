@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Tập Word Form Tương Tác Cao Cấp - Ms Lê Hằng English</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Quicksand:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #1abc9c;
+            --primary-color: #ffffff;
+            --text-color: #2c3e50;
+            --correct-color: #2ecc71;
+            --correct-shadow: #27ae60;
+            --wrong-color: #e74c3c;
+            --wrong-shadow: #c0392b;
+        }
+
+        * { box-sizing: border-box; font-family: 'Nunito', 'Quicksand', sans-serif; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='%23ffffff' fill-opacity='0.08'%3E%3Cpath d='M10 5 L12 9 L16 9 L13 11 L14 15 L10 13 L6 15 L7 11 L4 9 L8 9 Z'/%3E%3Ccircle cx='45' cy='45' r='3'/%3E%3C/g%3E%3C/svg%3E");
+            background-attachment: fixed;
+            min-height: 100vh; padding: 35px 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+        
+        header { width: 100%; max-width: 780px; text-align: center; margin-bottom: 25px; }
+        .teacher-title {
+            background: #ffffff; color: #16a085; font-weight: 900; font-size: 1.15rem;
+            padding: 12px 35px; border-radius: 30px; display: inline-block;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08); border: 2px solid #e2e8f0;
+        }
+
+        .alert-box {
+            background: #fff9db; border: 3px dashed #f59f00; border-radius: 24px;
+            padding: 22px; max-width: 780px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            margin-bottom: 30px; text-align: center;
+        }
+        .alert-box h3 { color: #d63031; font-size: 1.25rem; margin-bottom: 8px; font-weight: 900; }
+        .alert-box p { font-size: 0.98rem; color: #2c3e50; font-weight: 700; line-height: 1.6; }
+        .alert-box span { display: block; margin-top: 8px; color: #e67e22; font-weight: 800; font-style: italic; }
+
+        .progress-box { width: 100%; max-width: 780px; background: rgba(255, 255, 255, 0.35); height: 14px; border-radius: 12px; margin-bottom: 30px; overflow: hidden; border: 1px solid rgba(255,255,255,0.5); }
+        .progress-fill { height: 100%; width: 0%; background: #ffffff; border-radius: 12px; transition: width 0.3s ease; }
+
+        .quiz-container { width: 100%; max-width: 780px; }
+
+        .card-item {
+            background: var(--primary-color); border-radius: 24px; padding: 28px; margin-bottom: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;
+        }
+
+        .card-title { font-size: 1.18rem; font-weight: 800; color: var(--text-color); line-height: 1.6; margin-bottom: 22px; }
+        
+        .options-box {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+        }
+
+        @media (max-width: 580px) {
+            .options-box { grid-template-columns: 1fr; }
+        }
+
+        .option-node {
+            background: #ffffff; border: 2px solid #e2e8f0; border-radius: 18px; padding: 16px; 
+            font-size: 1.05rem; font-weight: 700; text-align: left; cursor: pointer; 
+            transition: all 0.12s ease; color: var(--text-color); width: 100%;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .option-node:hover:not(.locked) { background: #f8fafc; border-color: #cbd5e1; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.05); }
+        .option-node:active:not(.locked) { transform: translateY(1px); }
+        
+        .option-node.correct-state { background: var(--correct-color) !important; color: white !important; border-color: var(--correct-shadow) !important; font-weight: 800; box-shadow: none; }
+        .option-node.wrong-state { background: var(--wrong-color) !important; color: white !important; border-color: var(--wrong-shadow) !important; font-weight: 800; box-shadow: none; }
+        .locked { pointer-events: none; opacity: 0.6; } .locked.correct-state, .locked.wrong-state { opacity: 1; }
+
+        .exp-container { margin-top: 22px; background: #f4fbf7; border: 2px solid #e6f7ed; border-radius: 18px; padding: 20px; display: none; }
+        .exp-container.active { display: block; }
+        .exp-row { font-size: 0.95rem; color: #2c3e50; margin-bottom: 8px; line-height: 1.6; padding-left: 12px; border-left: 4px solid #2ecc71; }
+        .exp-row:last-child { margin-bottom: 0; }
+        .exp-row strong { color: #2c3e50; font-weight: 800; }
+
+        .btn-submit { background: #e67e22; color: white; border: none; border-bottom: 5px solid #d35400; padding: 18px; font-size: 1.3rem; font-weight: 800; border-radius: 22px; width: 100%; cursor: pointer; margin: 25px 0 60px 0; box-shadow: 0 6px 20px rgba(0,0,0,0.1); transition: all 0.1s; }
+        .btn-submit:active { transform: translateY(3px); border-bottom-width: 2px; }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <header>
+        <div class="teacher-title">Giáo viên tạo: Ms Lê Hằng English</div>
+    </header>
+
+    <div class="alert-box">
+        <h3>⚠️ LỜI NHẮC CỰC KỲ QUAN TRỌNG ⚠️</h3>
+        <p>Hệ thống đã được sửa lỗi font hoàn toàn và mở rộng lời giải chi tiết. Hãy đọc thật kỹ phân tích ngữ pháp sau từng câu và ghi chép cấu trúc nâng cao vào vở nhé con!</p>
+        <span>* Kéo tới đâu, làm tới đó! *</span>
+    </div>
+
+    <div class="progress-box"><div class="progress-fill" id="bar-fill"></div></div>
+    <div class="quiz-container" id="quiz-box"></div>
+    <div class="quiz-container"><button class="btn-submit" onclick="showScore()">🎉 NỘP BÀI XEM KẾT QUẢ 🎉</button></div>
+
+    <script>
+        const quizData = [
+            { id: 1, q: "Question 1: He fell off his motorbike, but his _______ (INJURE) were not serious.", o: ["injuries", "injury", "injured", "injuring"], c: "injuries", e: ["Anh ấy ngã xe máy, nhưng các vết thương không nghiêm trọng.", "Vị trí đứng sau tính từ sở hữu 'his' nên bắt buộc phải điền một DANH TỪ.", "Từ gốc là động từ 'injure' (làm bị thương) → có danh từ là 'injury' (vết thương). Do động từ tobe phía sau chia số nhiều là 'were', danh từ làm chủ ngữ bắt buộc phải ở dạng số nhiều.", "Do đó, chuyển đuôi '-y' thành '-ies' để được danh từ số nhiều 'injuries'."] },
+            { id: 2, q: "Question 2: The family managed to get out of the burning house, but they lost nearly all their _______ (POSSESS).", o: ["possessions", "possession", "possessive", "possessed"], c: "possessions", e: ["Gia đình đã thoát khỏi ngôi nhà cháy, nhưng họ mất gần như toàn bộ tài sản của mình.", "Đứng sau từ hạn định 'all their' (tất cả của họ) nên vị trí này cần một DANH TỪ.", "Động từ 'possess' (sở hữu) → danh từ là 'possession' (sự sở hữu/tài sản). Ngữ cảnh ở đây chỉ toàn bộ của cải, đồ đạc, tư trang đếm được bị mất mát trong đám cháy.", "Vì vậy, danh từ bắt buộc phải chia ở dạng số nhiều mang ý nghĩa của cải vật chất → 'possessions'."] },
+            { id: 3, q: "Question 3: He says he has no _______ (INTEND) of resigning.", o: ["intentions", "intention", "intentional", "intend"], c: "intention", e: ["Anh ấy nói rằng anh ấy không có ý định từ chức.", "Vị trí đứng sau từ chỉ lượng phủ định 'no' nên cần một DANH TỪ.", "Áp dụng cấu trúc cụm từ cố định (Collocation): 'have no intention of V-ing' (không có ý định làm việc gì đó).", "Do đó, danh từ 'intention' để ở dạng số ít theo đúng kết cấu cố định của mẫu câu."] },
+            { id: 4, q: "Question 4: The crowd showed its _______ (APPROVE) by shouting insults at the players.", o: ["approval", "disapproval", "disapprove", "approvingly"], c: "disapproval", e: ["Đám đông thể hiện sự phản đối bằng cách hét lên những lời lăng mạ vào các cầu thủ.", "Vị trí sau tính từ sở hữu 'its' cần một DANH TỪ làm tân ngữ cho động từ 'showed'.", "Xét ngữ cảnh vế sau: Đám đông la hét lăng mạ cầu thủ ('shouting insults') → trạng thái mang tính tiêu cực, phản đối dữ dội.", "Ta lấy động từ 'approve' (tán thành) → danh từ phản đối bằng cách thêm tiền tố phủ định 'dis-' và hậu tố danh từ '-al' → 'disapproval' (sự phản đối/không tán thành)."] },
+            { id: 5, q: "Question 5: Dozens of _______ (CYCLE) are injured on the city roads every year.", o: ["cyclists", "cyclist", "cycles", "cycling"], c: "cyclists", e: ["Hàng tá người đi xe đạp bị thương trên các con đường thành phố mỗi năm.", "Đóng vai trò chủ ngữ người đứng sau định lượng 'Dozens of' (Hàng tá...) + động từ chia số nhiều 'are injured' → cần một DANH TỪ CHỈ NGƯỜI SỐ NHIỀU.", "Từ gốc danh từ 'cycle' (xe đạp/chu kỳ) → danh từ chỉ người đi xe đạp là 'cyclist' (đuôi -ist).", "Thêm 's' vào cuối để tạo dạng số nhiều phù hợp chủ vị → 'cyclists'."] },
+            { id: 6, q: "Question 6: The company is not taking any new _______ (EMPLOY) this year.", o: ["employees", "employers", "employment", "employee"], c: "employees", e: ["Công ty sẽ không nhận thêm bất kỳ nhân viên mới nào trong năm nay.", "Vị trí đứng sau lượng từ 'any' + tính từ 'new' nên vị trí này cần điền một DANH TỪ.", "Xét bối cảnh công ty tuyển thêm nhân sự làm việc (người lao động số nhiều) → danh từ chỉ người lao động, nhân viên là 'employee'.", "Đi sau lượng từ 'any' trong câu phủ định dùng danh từ số nhiều → 'employees' (các nhân viên)."] },
+            { id: 7, q: "Question 7: Kate is studying to become a _______ (LAW).", o: ["lawyer", "law", "lawful", "lawyers"], c: "lawyer", e: ["Kate đang học tập để trở thành một luật sư.", "Đứng sau mạo từ 'a' và động từ chỉ nghề nghiệp 'become' → cần một DANH TỪ CHỈ NGƯỜI SỐ ÍT.", "Từ gốc 'law' (pháp luật) → danh từ chỉ người làm luật, luật sư bằng cách thêm hậu tố nghề nghiệp '-yer' → 'lawyer'.", "Chọn dạng số ít 'lawyer' đi liền sau mạo từ số ít 'a'."] },
+            { id: 8, q: "Question 8: Motor – racing is an extremely _______ (RISK) sport.", o: ["risky", "risk", "risked", "riskily"], c: "risky", e: ["Đua xe mô tô là một môn thể thao cực kỳ mạo hiểm.", "Vị trí đứng kẹp giữa trạng từ chỉ mức độ 'extremely' và danh từ trung tâm 'sport' → cần điền một TÍNH TỪ bổ nghĩa.", "Danh từ gốc 'risk' (rủi ro) → chuyển thành tính từ mang tính chất mạo hiểm, liều lĩnh bằng cách thêm đuôi '-y' → 'risky'.", "Cụm danh từ hoàn chỉnh: 'an extremely risky sport'."] },
+            { id: 9, q: "Question 9: The duty of the police is the _______ (MAINTAIN) of law and order.", o: ["maintenance", "maintain", "maintainable", "maintained"], c: "maintenance", e: ["Nhiệm vụ của cảnh sát là việc duy trì luật pháp và trật tự.", "Vị trí đứng kẹp giữa mạo từ 'the' và giới từ 'of' → bắt buộc phải là một DANH TỪ.", "Động từ gốc 'maintain' (duy trì, bảo dưỡng) → danh từ có dạng biến đổi đặc biệt biến gốc '-tain' thành '-ten' và thêm đuôi '-ance' → 'maintenance' (sự duy trì).", "Các dạng tính từ hay động từ khác đều sai cấu trúc từ loại."] },
+            { id: 10, q: "Question 10: Our tomatoes are _______ (RIPE) nicely: they will be ready to eat in about a week.", o: ["ripening", "ripen", "ripened", "ripe"], c: "ripening", e: ["Những quả cà chua của chúng tôi đang chín rất đẹp: chúng sẽ sẵn sàng để ăn trong khoảng một tuần nữa.", "Vị trí đứng sau trợ động từ 'are' và có trạng từ cách thức 'nicely' bổ nghĩa → cần một ĐỘNG TỪ dạng V-ing để tạo thì Hiện tại tiếp diễn chỉ một quá trình đang diễn ra tự nhiên.", "Tính từ gốc 'ripe' (chín) → chuyển thành động từ bằng cách thêm đuôi '-en' → 'ripen' (làm cho chín/chín đi) → thêm '-ing' thành 'ripening'.", "Chọn 'ripening' thể hiện trạng thái quả đang trong tiến trình chín dần."] },
+            { id: 11, q: "Question 11: He is very anxious about the _______ (LOSE) of his passport.", o: ["loss", "lose", "lost", "losing"], c: "loss", e: ["Anh ấy rất lo lắng về việc mất hộ chiếu của mình.", "Vị trí đứng giữa mạo từ 'the' và giới từ 'of' → cần một DANH TỪ gốc định danh sự việc.", "Động từ gốc 'lose' (làm mất/thất lạc) → danh từ biến đổi đặc biệt thành danh từ gốc chỉ sự tổn thất, sự mất mát → 'loss'.", "Losing là danh động từ, trong văn phong Chuyên Anh ưu tiên dùng danh từ gốc 'loss' khi đi với cấu trúc 'the... of'."] },
+            { id: 12, q: "Question 12: This organization is concerned about the _______ (DESTROY) of the rain forest.", o: ["destruction", "destroy", "destructive", "destructively"], c: "destruction", e: ["Tổ chức này lo ngại về sự tàn phá rừng mưa nhiệt đới.", "Vị trí đứng kẹp giữa mạo từ 'the' và giới từ 'of' → bắt buộc phải điền DANH TỪ.", "Động từ gốc 'destroy' (phá hủy) → chuyển sang đuôi danh từ chỉ hành động tàn phá diện rộng → 'destruction' (sự phá hủy).", "Destructive là tính từ mang tính tàn phá (sai từ loại)."] },
+            { id: 13, q: "Question 13: Television is one the cheapest forms of _______ (ENTERTAIN).", o: ["entertainment", "entertain", "entertaining", "entertained"], c: "entertainment", e: ["Truyền hình là một trong những hình thức giải trí rẻ nhất.", "Đứng sau giới từ 'of' trong cụm 'forms of' (các hình thức của...) → cần một DANH TỪ chỉ phạm trù trừu tượng.", "Động từ gốc 'entertain' (giải trí, tiêu khiển) → thêm hậu tố '-ment' để tạo danh từ → 'entertainment' (sự giải trí).", "Entertaining là tính từ (thú vị/mang tính giải trí)."] },
+            { id: 14, q: "Question 14: I was annoyed at his _______ (REFUSE) to co – operate.", o: ["refusal", "refuse", "refused", "refusing"], c: "refusal", e: ["Tôi đã bực mình trước sự từ chối hợp tác của anh ta.", "Vị trí đứng ngay sau tính từ sở hữu 'his' → cần điền một DANH TỪ.", "Động từ gốc 'refuse' (từ chối) → chuyển sang dạng danh từ có đuôi đặc biệt mặc dù kết thúc bằng '-al' nhưng là danh từ → 'refusal' (sự từ chối).", "Refusing là phân từ, không đứng sau tính từ sở hữu làm danh từ chính trong trường hợp này."] },
+            { id: 15, q: "Question 15: Look at this picture of Bill and his father: you can see the _______ (LIKE) clearly, can’t you?", o: ["likeness", "like", "liking", "likable"], c: "likeness", e: ["Hãy nhìn bức ảnh này của Bill và bố anh ấy: bạn có thể thấy nét giống nhau rõ ràng, đúng không?", "Vị trí đứng sau mạo từ xác định 'the' và trước trạng từ 'clearly' → cần điền một DANH TỪ.", "Tính từ/giới từ 'like' (giống) → chuyển thành danh từ chỉ sự tương đồng về diện mạo, nét giống nhau bên ngoài bằng cách thêm đuôi '-ness' → 'likeness'.", "Liking là sự yêu thích, ưa chuộng (không hợp nghĩa nhìn ảnh thấy giống nhau)."] },
+            { id: 16, q: "Question 16: Switzerland and Austria are both _______ (MOUTAIN) countries.", o: ["mountainous", "mountain", "mountains", "mount"], c: "mountainous", e: ["Thụy Sĩ và Áo đều là những quốc gia có nhiều đồi núi.", "Vị trí đứng trước danh từ số nhiều 'countries' bổ nghĩa cho đặc điểm địa hình đất nước → cần một TÍNH TỪ.", "Danh từ gốc 'mountain' (ngọn núi) → chuyển thành tính từ hệ núi non trùng điệp bằng cách thêm hậu tố '-ous' → 'mountainous' (nhiều núi/thuộc về miền núi).", "Chọn 'mountainous' để tạo cụm danh từ hợp lý."] },
+            { id: 17, q: "Question 17: My brother lives in an attractive _______ (RESIDE) part of Paris.", o: ["residential", "residence", "resident", "reside"], c: "residential", e: ["Anh trai tôi sống ở một khu dân cư đông đúc, đẹp đẽ của Paris.", "Vị trí đứng trước danh từ 'part' (phần/khu vực) trong cụm danh từ 'an attractive _______ part' → cần điền TÍNH TỪ.", "Danh từ 'residence' (nơi cư trú) → chuyển thành tính từ chỉ khu vực thuộc về nhà ở, khu dân cư sinh sống ổn định bằng đuôi '-tial' → 'residential'.", "Resident là danh từ người cư dân; residence là tòa nhà/sự cư trú."] },
+            { id: 18, q: "Question 18: He said good morning in a most _______ (FRIEND) way.", o: ["friendly", "friend", "friendship", "friendlily"], c: "friendly", e: ["Anh ấy đã chào buổi sáng theo một cách thân thiện nhất.", "Áp dụng cấu trúc cụm từ tính chất hành vi: 'in a/an + tính từ + way/manner' (theo một cách như thế nào đó).", "Danh từ 'friend' (người bạn) → tính từ đặc biệt thêm đuôi '-ly' mang nghĩa tốt đẹp → 'friendly' (thân thiện).", "Lưu ý: Mặc dù tận cùng là '-ly' nhưng friendly là tính từ, dùng để bổ nghĩa cho danh từ 'way'."] },
+            { id: 19, q: "Question 19: We bought back several carved _______ (WOOD) statues from our holiday in Africa.", o: ["wooden", "wood", "woods", "woody"], c: "wooden", e: ["Chúng tôi đã mang về vài bức tượng chạm khắc bằng gỗ từ kỳ nghỉ ở Châu Phi.", "Vị trí đứng trước danh từ chỉ đồ vật 'statues' (bức tượng) để bổ nghĩa cho chất liệu chế tạo → cần một TÍNH TỪ.", "Danh từ chất liệu 'wood' (gỗ) → chuyển thành tính từ chỉ đặc tính làm bằng chất liệu gỗ bằng cách thêm đuôi '-en' → 'wooden' (bằng gỗ).", "Cụm danh từ: 'carved wooden statues'."] },
+            { id: 20, q: "Question 20: Our journey took nearly five hours. It was much _______ (FAR) than I’d thought.", o: ["farther", "further", "farthest", "far"], c: "farther", e: ["Hành trình của chúng tôi mất gần 5 tiếng. Nó xa hơn nhiều so với tôi nghĩ.", "Nhận diện từ liên kết so sánh hơn 'than' nằm phía sau → vị trí này cần một tính từ ở dạng SO SÁNH HƠN của từ gốc 'far'.", "Far có hai dạng so sánh hơn: 'farther' (dùng ưu tiên cho khoảng cách địa lý vật lý thực tế đường xá) và 'further' (dùng cho mức độ sâu xa trừu tượng). Vì ngữ cảnh nói về hành trình đi lại 'journey took 5 hours' → khoảng cách địa lý vật lý rõ rệt.", "Do đó, chọn 'farther' là phương án chính xác nhất."] },
+            { id: 21, q: "Question 21: John has just got _______ (ENGAGE) to a girl he has known since he was a boy.", o: ["engaged", "engagement", "engage", "engaging"], c: "engaged", e: ["John vừa mới đính hôn với một cô gái mà anh ấy quen từ khi còn là một cậu bé.", "Áp dụng cấu trúc chỉ trạng thái quan hệ hôn nhân đi với hệ động từ 'get': 'get engaged to sb' (đính hôn với ai đó).", "Cần sử dụng tính từ dạng phân từ quá khứ mang đuôi '-ed' → 'engaged'.", "Engagement là danh từ sự đính hôn/cuộc hẹn."] },
+            { id: 22, q: "Question 22: “This is not a good essay”, said the lecturer, “I find your arguments _______ (CONVINCE)”", o: ["unconvincing", "convincing", "convinced", "convince"], c: "unconvincing", e: ["'Đây không phải là một bài luận tốt', giảng viên nói, 'Tôi thấy những lập luận của em không hề thuyết phục.'", "Áp dụng cấu trúc nhận định: 'find + tân ngữ + TÍNH TỪ' (thấy cái gì đó như thế nào).", "Xét ngữ cảnh câu đầu chê bai 'not a good essay' → tính chất các lập luận phải mang nghĩa tiêu cực, không tốt.", "Ta lấy động từ 'convince' (thuyết phục) → tính từ thuyết phục là 'convincing' → thêm tiền tố phủ định '-un' để tạo tính từ trái nghĩa phù hợp bối cảnh chê bài → 'unconvincing' (không thuyết phục)."] },
+            { id: 23, q: "Question 23: More and more young people want to get a university _______ (EDUCATE).", o: ["education", "educate", "educational", "educated"], c: "education", e: ["Ngày ngày càng có nhiều người trẻ muốn có một nền giáo dục đại học.", "Vị trí đứng sau danh từ đóng vai trò bổ ngữ 'university' để tạo thành cụm danh từ ghép hoàn chỉnh → cần một DANH TỪ.", "Động từ gốc 'educate' (giáo dục) → danh từ chỉ nền giáo dục, sự giáo dục hệ thống học thuật → 'education'.", "Cụm danh từ ghép phổ biến: 'university education' (giáo dục đại học)."] },
+            { id: 24, q: "Question 24: Sue went red with _______ (EMBARRASS).", o: ["embarrassment", "embarrass", "embarrassed", "embarrang"], c: "embarrassment", e: ["Sue đỏ mặt vì ngượng ngùng xấu hổ.", "Vị trí đứng ngay sau giới từ chỉ nguyên nhân đi kèm trạng thái cảm xúc 'with' → bắt buộc phải là một DANH TỪ.", "Động từ gốc 'embarrass' (làm ngượng ngùng) → thêm hậu tố danh từ '-ment' → 'embarrassment' (sự ngượng ngùng, xấu hổ).", "Embarrassed là tính từ chỉ cảm xúc của người (không đi trực tiếp sau 'with' làm lõi ngữ pháp như vậy)."] },
+            { id: 25, q: "Question 25: Don’t believe a word Tom says. He’s a terrible _______ (LIE).", o: ["liar", "lie", "lying", "liars"], c: "liar", e: ["Đừng tin một từ nào Tom nói. Cậu ta là một kẻ nói dối tồi tệ.", "Vị trí đứng sau mạo từ số ít 'a' + tính từ 'terrible' → cần một DANH TỪ CHỈ NGƯỜI SỐ ÍT.", "Động từ 'lie' (nói dối) → chuyển sang danh từ chỉ người nói dối có dạng biến đổi đuôi đặc biệt thành '-ar' → 'liar' (kẻ nói dối).", "Chọn số ít 'liar' để hòa hợp với mạo từ 'a'."] },
+            { id: 26, q: "Question 26: It’s a lovely house, I agree, but can we afford to _______ (MODERN) it?", o: ["modernize", "modern", "modernization", "modernly"], c: "modernize", e: ["Ngôi nhà đẹp thật, tôi đồng ý, nhưng liệu chúng ta có đủ khả năng tài chính để hiện đại hóa nó không?", "Áp dụng cấu trúc động từ chỉ khả năng chi trả hành động: 'afford + to-V (động từ nguyên mẫu)'.", "Tính từ gốc 'modern' (hiện đại) → chuyển thành động từ mang nghĩa nâng cấp, hiện đại hóa bằng cách thêm đuôi '-ize' → 'modernize'.", "Do đó, chọn động từ nguyên mẫu 'modernize'."] },
+            { id: 27, q: "Question 27: Brown is very warm and _______ (CARE) person.", o: ["caring", "careful", "careless", "care"], c: "caring", e: ["Brown là một người rất ấm áp và biết quan tâm chu đáo đến người khác.", "Vị trí trước danh từ chỉ người 'person', nối kết với tính từ 'warm' qua từ liên kết 'and' → cần một TÍNH TỪ mang nghĩa tích cực tương đương.", "Tính từ 'caring' chỉ nét tính cách con người giàu lòng trắc ẩn, luôn chu đáo chăm sóc, quan tâm người xung quanh.", "Careful là cẩn thận kẻo ngã/bị thương (không đi liền bộ tính cách ấm áp 'warm' như từ 'caring')."] },
+            { id: 28, q: "Question 28: The man spoke with a _______ (SOUTH) accent.", o: ["southern", "south", "southward", "southerner"], c: "southern", e: ["Người đàn ông nói chuyện với một chất giọng miền Nam.", "Vị trí đứng ngay trước danh từ chỉ giọng nói vùng miền 'accent' → cần một TÍNH TỪ bổ nghĩa.", "Danh từ hướng địa lý 'south' (phương Nam) → chuyển thành tính từ thuộc về phương Nam, mang đặc trưng miền Nam bằng đuôi '-ern' → 'southern'.", "Southerner là danh từ chỉ người miền Nam."] },
+            { id: 29, q: "Question 29: Bill and I have been friends since _______ (CHILD) he used to live next door.", o: ["childhood", "child", "children", "childish"], c: "childhood", e: ["Bill và tôi đã là bạn bè từ thời thơ ấu khi cậu ấy từng sống ngay cạnh nhà.", "Vị trí đứng ngay sau giới từ chỉ mốc thời gian bắt đầu kéo dài 'since' → cần một DANH TỪ chỉ giai đoạn cuộc đời.", "Danh từ gốc 'child' (đứa trẻ) → chuyển thành danh từ chỉ thời thơ ấu, giai đoạn trẻ thơ bằng hậu tố '-hood' → 'childhood'.", "Childish là tính từ mang nghĩa tiêu cực (trẻ con/ích kỷ)."] },
+            { id: 30, q: "Question 30: The woman has a blonde shoulder – _______ (LONG) hair.", o: ["length", "long", "lengthen", "longer"], c: "length", e: ["Người phụ nữ có mái tóc vàng dài ngang vai.", "Cấu tạo từ loại tính từ ghép đo lường mô tả kích thước ngoại hình dạng: 'Danh từ + Tính từ'.", "Khi ghép từ chỉ độ dài ngang bộ phận cơ thể, ta sử dụng danh từ kích thước đứng trước: 'shoulder-length' (có độ dài bằng khoảng cách đến vai).", "Do đó, chuyển tính từ 'long' thành danh từ kích cỡ độ dài → 'length'."] },
+            { id: 31, q: "Question 31: Applicants must be under 25, hard – working and _______ (ENERGY).", o: ["energetic", "energy", "energize", "energetically"], c: "energetic", e: ["Các ứng viên phải dưới 25 tuổi, chăm chỉ và năng động, tràn đầy năng lượng.", "Vị trí đứng làm bổ ngữ sau hệ động từ tobe 'be', song hành chuỗi tính từ nối tiếp 'hard-working' qua từ 'and' → cần một TÍNH TỪ.", "Danh từ 'energy' (năng lượng) → chuyển thành tính từ giàu năng lượng, năng nổ năng động bằng đuôi '-etic' → 'energetic'.", "Energize là động từ tiếp năng lượng."] },
+            { id: 32, q: "Question 32: Many modern refrigerators never need to be _______ (FROST).", o: ["defrosted", "frosty", "frosted", "defrost"], c: "defrosted", e: ["Nhiều tủ lạnh hiện đại không bao giờ cần phải xả tuyết (rã đông).", "Áp dụng công thức thể bị động của động từ khuyết thiếu: 'need + to be + P2 (Động từ phân từ 2)'.", "Xét nghĩa tủ lạnh tự xả tuyết đóng băng bám ở thành tủ → ta dùng hành động mang tiền tố đảo ngược hành vi 'de-' + động từ 'frost' → 'defrost' (xả đá/rã đông) → chuyển sang P2 thành 'defrosted'.", "Frosted mang nghĩa bị đóng lớp băng tuyết dày (ngược nghĩa tự động xả của tủ hiện đại)."] },
+            { id: 33, q: "Question 33: When Bill and Jane retire, they’re planning to spend all their _______ (SAVE) on a Mediterranean holiday.", o: ["savings", "saving", "saved", "save"], c: "savings", e: ["Khi Bill và Jane nghỉ hưu, họ dự định dành toàn bộ tiền tiết kiệm của mình cho một kỳ nghỉ ở Địa Trung Hải.", "Vị trí đứng làm tân ngữ chỉ vật sau cụm từ chỉ toàn bộ sở hữu 'all their' → cần một DANH TỪ SỐ NHIỀU tích lũy.", "Động từ 'save' (tiết kiệm) → danh từ số nhiều chỉ toàn bộ khoản tiền tiết kiệm tích lũy gửi ngân hàng, tích trữ suốt đời luôn tồn tại dạng số nhiều mang đuôi 's' → 'savings'.", "Do đó chọn danh từ 'savings'."] },
+            { id: 34, q: "Question 34: Third time lucky! After two _______ (SUCCESS) attempts, Mark’s finally passed his driving test.", o: ["unsuccessful", "successful", "success", "successfully"], c: "unsuccessful", e: ["Lần thứ ba mới may mắn! Sau hai lần nỗ lực không thành công, cuối cùng Mark đã thi đỗ bằng lái xe.", "Thành ngữ mở đầu 'Third time lucky' báo hiệu 2 lần trước thi bị trượt, thất bại.", "Cần một TÍNH TỪ bổ nghĩa đứng trước danh từ 'attempts' mang nghĩa phủ định trái ngược.", "Tính từ thành công là 'successful' → thêm tiền tố phủ định 'un-' thành tính từ thất bại, không thành công → 'unsuccessful'."] },
+            { id: 35, q: "Question 35: They’re an incredibly _______ (WASTE) family! You should see how much food they throw away.", o: ["wasteful", "waste", "wasted", "wastefully"], c: "wasteful", e: ["Họ là một gia đình vô cùng hoang phí! Bạn nên chứng kiến lượng thức ăn họ vứt bỏ đi.", "Vị trí đứng trước danh từ gia đình 'family' và sau trạng từ nhấn mạnh 'incredibly' → cần một TÍNH TỪ chỉ tính chất.", "Động từ/Danh từ 'waste' (lãng phí) → chuyển thành tính từ mang đặc tính hay hoang phí, gây lãng phí bằng hậu tố '-ful' → 'wasteful'.", "Wasted là tính từ mang nghĩa bị tàn tạ, gầy mòn/bị bỏ phí."] },
+            { id: 36, q: "Question 36: You shouldn’t leave _______ (VALUE) things on car seats in full view of people walking past.", o: ["valuable", "value", "valueless", "invaluable"], c: "valuable", e: ["Bạn không nên để những đồ vật có giá trị trên ghế xe ô tô nơi người qua đường nhìn thấy rõ.", "Vị trí đứng trước danh từ số nhiều 'things' để bổ nghĩa cho giá trị đồ vật → cần một TÍNH TỪ.", "Danh từ 'value' (giá trị) → tính từ đáng giá nhiều tiền, quý giá là 'valuable'.", "Lưu ý loại trừ: Valueless là vô giá trị không đáng một xu (không khớp ngữ cảnh sợ bị ăn trộm). Invaluable là vô giá (quá quý báu không thể đong đếm bằng tiền như tình cảm, sức khỏe). Vật dụng của cải đắt tiền dùng 'valuable'."] },
+            { id: 37, q: "Question 37: I’ve never had the same opinions as my father. When I was younger, we were always having _______ (AGREE).", o: ["disagreements", "agreements", "disagree", "agreeable"], c: "disagreements", e: ["Tôi chưa bao giờ có chung quan điểm với bố mình. Khi tôi còn trẻ, chúng tôi luôn có những sự bất đồng cãi vã.", "Vị trí đứng làm tân ngữ sau động từ hành động kéo dài 'having' → cần một DANH TỪ.", "Vế trước nhấn mạnh không bao giờ chung ý kiến 'never had the same opinions' → sinh ra sự mâu thuẫn, bất đồng.", "Động từ 'agree' (đồng ý) → danh từ bất đồng thêm tiền tố 'dis-' và đuôi '-ment' → 'disagreement'. Vì hành vi xảy ra liên tục lặp lại số nhiều ('always having') → thêm 's' thành danh từ số nhiều 'disagreements'."] },
+            { id: 38, q: "Question 38: Jeremy Hopkins’s performance in King Lear was the most _______ (IMPRESS).", o: ["impressive", "impression", "impressed", "impressively"], c: "impressive", e: ["Buổi biểu diễn của Jeremy Hopkins trong vai Vua Lear là ấn tượng nhất.", "Cấu trúc so sánh nhất với hệ tính từ dài: 'the most + TÍNH TỪ'.", "Danh từ 'impression' (ấn tượng) → tính từ mang đặc tính gây ấn tượng mạnh, xuất sắc, hùng tráng → 'impressive'.", "Impressed là tính từ bị ấn tượng (chỉ cảm xúc người, không dùng cho buổi biểu diễn 'performance')."] },
+            { id: 39, q: "Question 39: Drug _______ (ADDICT) is a growing problem particularly among young people.", o: ["addiction", "addict", "addicted", "addicting"], c: "addiction", e: ["Nạn nghiện ma túy là một vấn đề nhức nhối đang gia tăng đặc biệt là trong giới trẻ.", "Đóng vai trò làm thành tố danh từ cấu tạo chủ ngữ chính đứng trước động từ số ít 'is'.", "Động từ 'addict' (gây nghiện) → danh từ chỉ tệ nạn, chứng nghiện ngập nói chung trên phương diện xã hội bằng đuôi '-ion' → 'addiction'.", "Cụm danh từ ghép: 'Drug addiction' (nạn nghiện ma túy). Addict là danh từ chỉ con nghiện cụ thể."] },
+            { id: 40, q: "Question 40: Most banks have installed video cameras as part of their _______ (SECURE) systems.", o: ["security", "secure", "secured", "securely"], c: "security", e: ["Hầu hết các ngân hàng đã lắp đặt camera video như một phần của hệ thống an ninh của họ.", "Vị trí đứng trước danh từ hệ thống 'systems' để tạo thành một cụm danh từ ghép chỉ mục đích bảo an → cần điền DANH TỪ.", "Tính từ 'secure' (an toàn) → danh từ hệ thống an ninh, sự bảo an bảo mật bằng đuôi '-ity' → 'security'.", "Cụm danh từ ghép thông dụng toàn cầu: 'security systems' (hệ thống an ninh)."] },
+            { id: 41, q: "Question 41: Elsa is being kept in an isolation ward because she’s highly _______ (INFECT).", o: ["infectious", "infection", "infected", "infectiously"], c: "infectious", e: ["Elsa đang bị giữ trong phòng cách ly vì cô ấy có tính lây nhiễm cao.", "Vị trí đứng làm bổ ngữ sau động từ tobe 'is' và sau trạng từ mức độ mạnh 'highly' → cần một TÍNH TỪ chỉ đặc tính mầm bệnh.", "Động từ 'infect' (lây nhiễm) → tính từ chỉ bản chất căn bệnh dễ phát tán lây truyền, có tính truyền nhiễm cao bằng đuôi '-ious' → 'infectious'.", "Infected là tính từ trạng thái bị nhiễm trùng (người bị nhiễm)."] },
+            { id: 42, q: "Question 42: My brother and I was sent to _______ (BOARD) school when we were seven.", o: ["boarding", "board", "boarded", "boards"], c: "boarding", e: ["Anh trai tôi và tôi đã bị gửi vào trường nội trú khi chúng tôi lên bảy tuổi.", "Vị trí đứng trước danh từ trường học 'school' tạo cụm thuật ngữ giáo dục cố định → cần điền một phân từ làm tính từ ghép.", "Cụm danh từ ghép cố định bất biến chỉ mô hình trường học học sinh ăn ở sinh hoạt nội trú tại chỗ: 'boarding school' $\rightarrow$ chọn phân từ 'boarding'.", "Các từ loại khác không tạo thành thuật ngữ giáo dục này."] },
+            { id: 43, q: "Question 43: Phil was sentenced to seven years’ _______ (PRISON) for his part in the armed robbery.", o: ["imprisonment", "prison", "prisoner", "imprison"], c: "imprisonment", e: ["Phil đã bị kết án 7 năm tù giam vì tham gia vào vụ cướp có vũ trang.", "Đứng sau cụm danh từ sở hữu chỉ thời hạn hình phạt pháp lý 'seven years’' (7 năm của...) → vị trí này cần một DANH TỪ chỉ hình phạt.", "Danh từ 'prison' (cái nhà tù vật lý) → chuyển thành danh từ trừu tượng chỉ hình phạt tù giam, việc bỏ tù bằng hậu tố '-ment' → 'imprisonment' (sự bỏ tù/hình phạt tù giam).", "Cụm thuật ngữ pháp lý: 'seven years' imprisonment'."] },
+            { id: 44, q: "Question 44: There is no _______ (SOLVE) to the problem of the beginning of the universe.", o: ["solution", "solve", "solvable", "solved"], c: "solution", e: ["Không có lời giải đáp nào cho vấn đề về sự khởi đầu của vũ trụ.", "Áp dụng cấu trúc phủ định tuyệt đối: 'There is no + DANH TỪ SỐ ÍT'.", "Động từ 'solve' (giải quyết) → chuyển sang danh từ chỉ giải pháp, lời giải đáp cho một bài toán/vấn đề bằng đuôi '-ution' → 'solution'.", "Danh từ solution luôn đi kèm giới từ 'to' phía sau."] },
+            { id: 45, q: "Question 45: The chairman expressed doubts about the _______ (SUIT) of showing the film on children TV.", o: ["suitability", "suitable", "suitably", "suit"], c: "suitability", e: ["Chủ tịch bày tỏ sự nghi ngờ về tính phù hợp của việc chiếu bộ phim đó trên truyền hình trẻ em.", "Vị trí đứng kẹp giữa mạo từ xác định 'the' và giới từ chỉ đối tượng 'of' → bắt buộc phải là DANH TỪ.", "Tính từ 'suitable' (phù hợp) → danh từ chỉ tính thích hợp, sự phù hợp bối cảnh bằng hậu tố '-ability' → 'suitability'.", "Các từ loại tính hay trạng từ khác hoàn toàn sai ngữ pháp cấu từ."] },
+            { id: 46, q: "Question 46: O’Hara wanted a divorce because his wife had been _______ (FAITH).", o: ["unfaithful", "faithful", "faithfully", "faith"], c: "unfaithful", e: ["O’Hara muốn ly hôn vì vợ anh ta đã không chung thủy (ngoại tình).", "Xét ngữ cảnh đòi ly hôn 'wanted a divorce' → lý do liên quan đến sự phản bội, tiêu cực tình cảm.", "Danh từ 'faith' (niềm tin/sự trung thành) → tính từ chung thủy là 'faithful' → thêm tiền tố phủ định 'un-' tạo tính từ ngoại tình, không chung thủy → 'unfaithful'.", "Do đó chọn tính từ phủ định 'unfaithful' để hợp logic đòi ly hôn."] },
+            { id: 47, q: "Question 47: To be successful, an artist must show great _______ (ORIGIN).", o: ["originality", "original", "originally", "originate"], c: "originality", e: ["Để thành công, một nghệ sĩ phải thể hiện được tính độc đáo, sự sáng tạo nguyên bản lớn.", "Vị trí đứng sau động từ thể hiện năng lực 'show' và tính từ mức độ 'great' → cần điền một DANH TỪ trừu tượng làm tân ngữ.", "Tính từ 'original' (gốc/nguyên bản) → danh từ chỉ tính chất độc đáo, không sao chép của tác phẩm nghệ thuật bằng đuôi '-ity' → 'originality' (tính độc đáo/sự độc đáo nguyên bản).", "Original là tính từ (sai từ loại)."] },
+            { id: 48, q: "Question 48: _______ (INSPIRE) is not enough by itself: you must work hard too.", o: ["Inspiration", "Inspire", "Inspirational", "Inspired"], c: "Inspiration", e: ["Nguồn cảm hứng tự bản thân nó là không đủ: bạn cũng phải làm việc chăm chỉ nữa.", "Vị trí đứng đầu câu đóng vai trò làm chủ ngữ chính đứng trước động từ chia phủ định 'is not' → bắt buộc phải là một DANH TỪ và viết hoa.", "Động từ 'inspire' (truyền cảm hứng) → danh từ sự truyền cảm hứng, nguồn cảm hứng bằng đuôi '-ation' → 'Inspiration'.", "Các phương án khác sai chức năng từ loại chủ ngữ."] },
+            { id: 49, q: "Question 49: I didn’t know who it was – with a mask on, she was completely _______ (RECOGNISE).", o: ["unrecognizable", "recognizable", "recognition", "recognize"], c: "unrecognizable", e: ["Tôi đã không biết đó là ai - đeo mặt nạ vào, cô ấy hoàn toàn không thể nhận ra.", "Vị trí đứng sau trạng từ mức độ tuyệt đối 'completely' → cần điền một TÍNH TỪ chỉ đặc tính.", "Xét ngữ cảnh đeo mặt nạ 'with a mask on' dẫn đến không nhận ra ai → mang nghĩa phủ định. Động từ 'recognize' (nhận ra) → tính từ có thể nhận ra là 'recognizable' → thêm tiền tố phủ định 'un-' thành tính từ không thể nhận diện được → 'unrecognizable'."] },
+            { id: 50, q: "Question 50: Telling lies is _______ (MORAL).", o: ["immoral", "moral", "morality", "morally"], c: "immoral", e: ["Nói dối là trái đạo đức.", "Vị trí làm bổ ngữ đứng ngay sau hệ động từ tobe 'is' → cần điền một TÍNH TỪ chỉ bản chất hành vi.", "Hành vi nói dối 'Telling lies' mang tính xấu tệ nạn → cần một tính từ mang nghĩa tiêu cực, trái đạo đức.", "Tính từ 'moral' (có đạo đức) → thêm tiền tố phủ định đặc biệt 'im-' đứng trước chữ m để tạo từ trái nghĩa → 'immoral' (vô đạo đức/trái đạo đức)."] }
+        ];
+
+        let log = {};
+        function render() {
+            const container = document.getElementById('quiz-box');
+            container.innerHTML = '';
+            quizData.forEach((item) => {
+                const card = document.createElement('div');
+                card.className = 'card-item';
+                card.id = `card-${item.id}`;
+                card.innerHTML = `
+                    <div class="card-title">${item.q}</div>
+                    <div class="options-box">
+                        ${item.o.map(opt => `<button class="option-node" onclick="check(${item.id}, '${opt}', this)">${opt}</button>`).join('')}
+                    </div>
+                    <div class="exp-container" id="exp-${item.id}">
+                        <div style="font-weight:900;color:#15803D;margin-bottom:6px;">💡 GIẢI THÍCH NGỮ PHÁP 4 BƯỚC CHUYÊN SÂU:</div>
+                        <div class="exp-row"><strong>1. Dịch nghĩa câu:</strong> ${item.e[0]}</div>
+                        <div class="exp-row"><strong>2. Vị trí từ loại:</strong> ${item.e[1]}</div>
+                        <div class="exp-row"><strong>3. Bản chất gốc từ và hậu tố:</strong> ${item.e[2]}</div>
+                        <div class="exp-row"><strong>4. Phân tích loại trừ lý do chọn:</strong> ${item.e[3]}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        let audioCtx = null;
+        function playTone(type) {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            if (type === 'good') {
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else {
+                osc.frequency.setValueAtTime(160, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        function check(id, selected, btn) {
+            const item = quizData.find(x => x.id === id);
+            const box = btn.parentElement;
+            box.querySelectorAll('.option-node').forEach(b => b.classList.add('locked'));
+            
+            if (selected === item.c) {
+                btn.classList.add('correct-state'); playTone('good'); triggerFx();
+                log[id] = true;
+            } else {
+                btn.classList.add('wrong-state'); playTone('bad');
+                log[id] = false;
+                box.querySelectorAll('.option-node').forEach(b => {
+                    if (b.innerText === item.c) b.classList.add('correct-state');
+                });
+            }
+            document.getElementById(`exp-${id}`).classList.add('active');
+            document.getElementById('bar-fill').style.width = `${(Object.keys(log).length / quizData.length) * 100}%`;
+        }
+
+        function showScore() {
+            if (Object.keys(log).length < quizData.length) {
+                alert("Con yêu ơi, con chưa chọn hết đáp án kìa! Hãy hoàn thành nốt các câu rồi mới nộp bài xem kết quả tổng nha con!"); return;
+            }
+            let score = Object.values(log).filter(x => x === true).length;
+            alert(`Chúc mừng con đã hoàn thành xuất sắc bài tập Word Form! 🎉\nKết quả đạt được: ${score}/${quizData.length} câu đúng! Nhớ ghi chú lại các lỗi sai vào vở để đi thi Chuyên không bị nhầm lại nhé con!`);
+        }
+
+        const cv = document.getElementById('confetti-canvas'); const ctx = cv.getContext('2d'); let fx = [];
+        function resize() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+        function triggerFx() {
+            for (let i = 0; i < 35; i++) {
+                fx.push({ x: Math.random() * cv.width, y: -10, r: Math.random() * 6 + 4, c: ['#2980B9','#E67E22','#27AE60','#8E44AD'][Math.floor(Math.random()*4)], vx: Math.random()*4-2, vy: Math.random()*3+3 });
+            }
+        }
+        function loop() {
+            ctx.clearRect(0,0,cv.width,cv.height);
+            fx.forEach((p, i) => {
+                p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+                if (p.y > cv.height) fx.splice(i, 1);
+            });
+            requestAnimationFrame(loop);
+        }
+        loop(); render();
+    </script>
+</body>
+</html>
